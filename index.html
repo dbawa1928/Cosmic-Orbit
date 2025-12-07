@@ -1,0 +1,1771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Orbit | Solar System Explorer | Team Code_Wave</title>
+    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;400;600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --space-dark: #0a0e17;
+            --space-blue: #1a1f3a;
+            --accent-blue: #3a86ff;
+            --text-light: #f8fafc;
+            --text-dim: #94a3b8;
+            --mercury-color: #a9a9a9;
+            --venus-color: #e39e54;
+            --earth-color: #6a93cb;
+            --mars-color: #ff6b4a;
+            --jupiter-color: #e0a96d;
+            --saturn-color: #e3c78c;
+            --neptune-color: #5b8de0;
+            --uranus-color: #4fd0b5;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--space-dark);
+            color: var(--text-light);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Stars Background */
+        #starsCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Header */
+        .main-header {
+            background: rgba(10, 14, 23, 0.95);
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(58, 134, 255, 0.3);
+            padding: 0.8rem 0;
+            position: fixed;
+            top: 0;
+            width: 100%;
+            z-index: 1000;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--accent-blue);
+            text-decoration: none;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo:hover {
+            color: #60a5fa;
+            text-shadow: 0 0 10px rgba(58, 134, 255, 0.5);
+        }
+
+        .team-contact {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            line-height: 1.2;
+        }
+
+        .team-contact a {
+            color: var(--accent-blue);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .team-contact a:hover {
+            color: #60a5fa;
+            text-decoration: underline;
+        }
+
+        /* Main content */
+        .main-content {
+            padding-top: 80px;
+            min-height: calc(100vh - 120px);
+            overflow-x: hidden;
+        }
+
+        /* Solar System Container - Responsive */
+        .solar-system-container {
+            position: relative;
+            width: 100%;
+            height: 60vh;
+            max-height: 500px;
+            min-height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        /* Sun */
+        .sun {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            background: radial-gradient(circle at 30% 30%, #ffd700, #ff8c00, #ff4500);
+            border-radius: 50%;
+            box-shadow: 
+                0 0 30px 10px rgba(255, 107, 0, 0.8),
+                0 0 50px 20px rgba(255, 69, 0, 0.4);
+            z-index: 10;
+            animation: sunPulse 3s infinite alternate ease-in-out;
+        }
+
+        @keyframes sunPulse {
+            0% { 
+                transform: scale(1);
+                box-shadow: 
+                    0 0 30px 10px rgba(255, 107, 0, 0.8),
+                    0 0 50px 20px rgba(255, 69, 0, 0.4);
+            }
+            100% { 
+                transform: scale(1.05);
+                box-shadow: 
+                    0 0 40px 15px rgba(255, 107, 0, 0.9),
+                    0 0 70px 30px rgba(255, 69, 0, 0.5);
+            }
+        }
+
+        /* Orbits */
+        .orbit {
+            position: absolute;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            transform-origin: center;
+        }
+
+        /* Planets */
+        .planet {
+            position: absolute;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 20;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .planet:hover {
+            transform: translateX(-50%) scale(1.2);
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+            z-index: 30;
+        }
+
+        .planet.active {
+            transform: translateX(-50%) scale(1.15);
+            box-shadow: 0 0 20px currentColor;
+            z-index: 30;
+        }
+
+        .planet-label {
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-light);
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s;
+            pointer-events: none;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 2px 6px;
+            border-radius: 8px;
+        }
+
+        .planet:hover .planet-label {
+            opacity: 1;
+        }
+
+        /* Planet Colors */
+        .mercury { background: var(--mercury-color); }
+        .venus { background: var(--venus-color); }
+        .earth { background: var(--earth-color); }
+        .mars { background: var(--mars-color); }
+        .jupiter { background: var(--jupiter-color); }
+        .saturn { background: var(--saturn-color); }
+        .neptune { background: var(--neptune-color); }
+        .uranus { background: var(--uranus-color); }
+
+        /* Saturn Ring */
+        .saturn-ring {
+            position: absolute;
+            width: 180%;
+            height: 10px;
+            background: radial-gradient(circle, 
+                rgba(227, 199, 140, 0.8) 0%, 
+                rgba(183, 148, 77, 0.5) 50%, 
+                transparent 100%);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotateX(75deg);
+            z-index: -1;
+            box-shadow: 0 0 8px rgba(227, 199, 140, 0.3);
+        }
+
+        /* Animation Speed Control - BELOW SOLAR SYSTEM, ABOVE LIST */
+        .speed-control-section {
+            background: rgba(17, 24, 39, 0.8);
+            border-radius: 15px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            padding: 1rem;
+            margin: 1.5rem auto;
+            max-width: 800px;
+            backdrop-filter: blur(10px);
+        }
+
+        .control-btn {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.2), rgba(58, 134, 255, 0.1));
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            color: var(--text-light);
+            padding: 0.7rem 1.2rem;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .control-btn:hover {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.3), rgba(58, 134, 255, 0.2));
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(58, 134, 255, 0.2);
+        }
+
+        /* Speed Control */
+        .speed-control-container {
+            flex: 1;
+        }
+
+        #speedControl {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: linear-gradient(90deg, #1a1f3a, #3a86ff);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        #speedControl::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent-blue);
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(58, 134, 255, 0.8);
+            border: 2px solid white;
+        }
+
+        /* Planets List - BELOW SPEED CONTROL */
+        .planets-list-section {
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            padding: 1.5rem;
+            margin: 1rem auto;
+            max-width: 1000px;
+        }
+
+        .planets-list-section h4 {
+            color: var(--accent-blue);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        .planets-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 1rem;
+        }
+
+        .planet-item {
+            display: flex;
+            align-items: center;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planet-item:hover {
+            background: rgba(58, 134, 255, 0.15);
+            border-color: rgba(58, 134, 255, 0.3);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .planet-item.active {
+            background: rgba(58, 134, 255, 0.25);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(58, 134, 255, 0.3);
+        }
+
+        .planet-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            margin-right: 0.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: white;
+            box-shadow: 0 0 8px currentColor;
+        }
+
+        /* Planet Overview Section - AFTER LIST */
+        .planet-overview-section {
+            background: linear-gradient(135deg, rgba(17, 24, 39, 0.9), rgba(10, 14, 23, 0.9));
+            backdrop-filter: blur(20px);
+            border-radius: 15px;
+            border: 1px solid rgba(58, 134, 255, 0.25);
+            padding: 1.5rem;
+            margin: 1.5rem auto;
+            max-width: 1000px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .planet-overview-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, 
+                var(--mercury-color),
+                var(--venus-color),
+                var(--earth-color),
+                var(--mars-color),
+                var(--jupiter-color),
+                var(--saturn-color),
+                var(--uranus-color),
+                var(--neptune-color));
+        }
+
+        .planet-overview-section h3 {
+            color: var(--accent-blue);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        /* Quick Facts Grid */
+        .quick-facts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .fact-card {
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
+            border-radius: 10px;
+            padding: 1rem;
+            border-left: 4px solid var(--accent-blue);
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        .fact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .fact-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--accent-blue);
+        }
+
+        .fact-label {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .fact-value {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-light);
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        /* Temperature Gauge */
+        .temperature-gauge {
+            width: 100%;
+            height: 15px;
+            background: linear-gradient(90deg, #00f, #0ff, #0f0, #ff0, #f00);
+            border-radius: 8px;
+            margin: 10px 0;
+            position: relative;
+        }
+
+        .temperature-marker {
+            position: absolute;
+            width: 3px;
+            height: 20px;
+            background: white;
+            transform: translateX(-50%);
+            top: -2px;
+        }
+
+        /* Learning Center - BELOW OVERVIEW */
+        .learning-center-section {
+            background: rgba(17, 24, 39, 0.9);
+            backdrop-filter: blur(15px);
+            border-radius: 15px;
+            border: 1px solid rgba(58, 134, 255, 0.2);
+            padding: 1.5rem;
+            margin: 1rem auto;
+            max-width: 1000px;
+        }
+
+        .learning-center-section h4 {
+            color: var(--accent-blue);
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.3rem;
+        }
+
+        /* Tab Navigation */
+        .learning-tabs {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            border-bottom: 2px solid rgba(58, 134, 255, 0.2);
+            padding-bottom: 10px;
+        }
+
+        .learning-tab {
+            padding: 8px 16px;
+            background: rgba(58, 134, 255, 0.1);
+            border: 1px solid rgba(58, 134, 255, 0.3);
+            border-radius: 8px 8px 0 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            color: var(--text-dim);
+            font-size: 0.9rem;
+        }
+
+        .learning-tab:hover {
+            background: rgba(58, 134, 255, 0.2);
+            color: var(--text-light);
+        }
+
+        .learning-tab.active {
+            background: rgba(58, 134, 255, 0.3);
+            color: var(--accent-blue);
+            border-bottom: 3px solid var(--accent-blue);
+        }
+
+        /* Tab Content */
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Theory Section */
+        .theory-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin: 1.5rem 0;
+        }
+
+        .theory-section h5 {
+            color: var(--accent-blue);
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+        }
+
+        .learning-points {
+            list-style-type: none;
+            padding-left: 0;
+        }
+
+        .learning-points li {
+            padding: 8px 0 8px 30px;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 0.95rem;
+        }
+
+        .learning-points li:before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--accent-blue);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        /* Quiz Section */
+        .quiz-section {
+            background: linear-gradient(135deg, rgba(58, 134, 255, 0.1), rgba(255, 107, 74, 0.1));
+            border-radius: 12px;
+            padding: 1.2rem;
+            margin-top: 1.5rem;
+        }
+
+        .quiz-question {
+            font-size: 1.1rem;
+            margin-bottom: 1.2rem;
+            color: var(--text-light);
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 8px;
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .quiz-option:hover {
+            background: rgba(58, 134, 255, 0.2);
+            border-color: rgba(58, 134, 255, 0.5);
+        }
+
+        .quiz-option.correct {
+            background: rgba(0, 255, 0, 0.1);
+            border-color: #0f0;
+        }
+
+        .quiz-option.incorrect {
+            background: rgba(255, 0, 0, 0.1);
+            border-color: #f00;
+        }
+
+        .quiz-result {
+            display: none;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 12px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 0.95rem;
+        }
+
+        .quiz-result.correct {
+            background: rgba(0, 255, 0, 0.1);
+            color: #0f0;
+            display: block;
+        }
+
+        .quiz-result.incorrect {
+            background: rgba(255, 0, 0, 0.1);
+            color: #f00;
+            display: block;
+        }
+
+        /* Footer */
+        .main-footer {
+            background: rgba(10, 14, 23, 0.95);
+            border-top: 1px solid rgba(58, 134, 255, 0.2);
+            padding: 1.2rem 0;
+            margin-top: 2rem;
+        }
+
+        .social-icons a {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+            margin: 0 0.4rem;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .social-icons a:hover {
+            color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .solar-system-container {
+                height: 55vh;
+                max-height: 450px;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .solar-system-container {
+                height: 50vh;
+                max-height: 400px;
+            }
+            
+            .quick-facts-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .planets-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .solar-system-container {
+                height: 45vh;
+                max-height: 350px;
+            }
+            
+            .sun {
+                width: 50px;
+                height: 50px;
+            }
+            
+            .quick-facts-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .planets-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .main-header {
+                padding: 0.6rem 0;
+            }
+            
+            .logo {
+                font-size: 1.1rem;
+            }
+            
+            .team-contact {
+                font-size: 0.7rem;
+            }
+            
+            .planet-overview-section,
+            .learning-center-section,
+            .planets-list-section,
+            .speed-control-section {
+                padding: 1.2rem;
+                margin: 1rem auto;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .solar-system-container {
+                height: 40vh;
+                max-height: 300px;
+                min-height: 250px;
+            }
+            
+            .sun {
+                width: 40px;
+                height: 40px;
+            }
+            
+            .quick-facts-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .planets-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .main-content {
+                padding-top: 70px;
+            }
+            
+            .learning-tabs {
+                flex-direction: column;
+                gap: 3px;
+            }
+            
+            .learning-tab {
+                border-radius: 8px;
+                text-align: center;
+            }
+            
+            .control-btn {
+                padding: 0.6rem 1rem;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .solar-system-container {
+                height: 45vh;
+                max-height: 300px;
+            }
+            
+            .planet-overview-section,
+            .learning-center-section,
+            .planets-list-section {
+                padding: 1rem;
+                margin: 0.8rem auto;
+            }
+        }
+
+        /* Scroll Animation */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-section {
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        /* No Scroll on Body */
+        body.no-scroll {
+            overflow: hidden;
+        }
+    </style>
+</head>
+<body>
+    <!-- Stars Background -->
+    <canvas id="starsCanvas"></canvas>
+
+    <!-- Fixed Header -->
+    <header class="main-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-5 col-md-6">
+                    <a href="" class="logo">
+                        <i class="fas fa-globe-americas me-2"></i>Cosmic Orbit | Solar System Explorer
+                    </a>
+                </div>
+                <div class="col-lg-7 col-md-6 text-md-end team-contact">
+                    <p class="mb-0">
+                        <a href="https://connectcodewave.netlify.app/" target="_blank"><i class="fas fa-users me-1"></i> Team Code_Wave </a>
+                        | <a href="https://instagram.com/code.wave__" target="_blank"><i class="fab fa-instagram me-1"></i> code.wave__</a>|
+                        <a href="mailto:connect.codewave@gmail.com?subject=Hello%20Code_Wave&body=Hi%20there%2C%0A%0AI'm%20reaching%20out%20because..."
+                           aria-label="Email connect.codewave at Gmail">
+                          <i class="fas fa-envelope me-1" aria-hidden="true"></i>
+                             connect.codewave@gmail.com
+                        </a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Solar System Animation -->
+            <div class="solar-system-container" id="solarSystem">
+                <!-- Sun -->
+                <div class="sun"></div>
+                
+                <!-- Planets will be dynamically generated here -->
+            </div>
+
+            <!-- Animation Speed Control - BELOW SOLAR SYSTEM, ABOVE LIST -->
+            <div class="speed-control-section animate-section">
+                <div class="row align-items-center">
+                    <div class="col-md-8 mb-3 mb-md-0">
+                        <div class="speed-control-container">
+                            <label for="speedControl" class="form-label d-flex align-items-center gap-2 mb-3">
+                                <i class="fas fa-tachometer-alt"></i>
+                                <span>Animation Speed Control</span>
+                                <span class="badge bg-primary ms-2" id="speedValue">Normal</span>
+                            </label>
+                            <input type="range" class="form-range" id="speedControl" min="0.1" max="3" step="0.1" value="1">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="d-flex gap-2">
+                            <button id="playPauseBtn" class="btn control-btn flex-grow-1">
+                                <i class="fas fa-pause"></i> Pause
+                            </button>
+                            <button id="resetBtn" class="btn control-btn flex-grow-1">
+                                <i class="fas fa-redo"></i> Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Planets List - BELOW SPEED CONTROL -->
+            <div class="planets-list-section animate-section">
+                <h4>
+                    <i class="fas fa-list"></i>Planets List
+                </h4>
+                <div class="planets-grid" id="planetsList">
+                    <!-- Planets will be dynamically generated here -->
+                </div>
+            </div>
+
+            <!-- Planet Overview Section - AFTER LIST -->
+            <div class="planet-overview-section animate-section" id="planetOverview">
+                <!-- Content will be dynamically generated here -->
+                <div class="text-center py-4">
+                    <i class="fas fa-globe-americas fa-4x text-info mb-3" style="opacity: 0.7;"></i>
+                    <h4 class="text-light mb-3">Welcome to Solar System Explorer</h4>
+                    <p class="text-muted mb-4" style="max-width: 600px; margin: 0 auto;">
+                        Click on any planet in the solar system or select from the list above to explore detailed information about each celestial body.
+                    </p>
+                    <div class="d-flex justify-content-center flex-wrap gap-2 mt-4">
+                        <span class="badge bg-secondary px-3 py-2">Mercury</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--venus-color)">Venus</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--earth-color)">Earth</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--mars-color)">Mars</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--jupiter-color)">Jupiter</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--saturn-color)">Saturn</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--uranus-color)">Uranus</span>
+                        <span class="badge px-3 py-2" style="background-color: var(--neptune-color)">Neptune</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Center - BELOW OVERVIEW -->
+            <div class="learning-center-section animate-section" id="learningCenter">
+                <h4>
+                    <i class="fas fa-graduation-cap"></i>Learning Center
+                </h4>
+                <!-- Tab Navigation -->
+                <div class="learning-tabs" id="learningTabs">
+                    <div class="learning-tab active" data-tab="theory">Theory & Learning</div>
+                    <div class="learning-tab" data-tab="quiz">Knowledge Check</div>
+                </div>
+
+                <!-- Tab Content -->
+                <div id="learningContent">
+                    <div class="text-center py-4">
+                        <i class="fas fa-book-open fa-3x text-info mb-3" style="opacity: 0.7;"></i>
+                        <h5 class="text-light mb-3">Select a Planet to Start Learning</h5>
+                        <p class="text-muted">Click on any planet to explore its characteristics, history, and test your knowledge with interactive quizzes.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-6 mb-3 mb-md-0">
+                    <p class="mb-0">
+                        &copy; 2025 Solar System Explorer. Created by <strong style="color: var(--accent-blue)">Team Code_Wave</strong>.
+                        <br>
+                        <small>Educational Edition for Students</small>
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end social-icons">
+                    <a href="mailto:connect.codewave@gmail.com" title="Email" class="animated-icon">
+                        <i class="fas fa-envelope"></i>
+                    </a>
+                    <a href="https://instagram.com/code.wave__" target="_blank" title="Instagram" class="animated-icon">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Enhanced Planet data with educational content
+        const planets = [
+            {
+                name: "Mercury",
+                color: "mercury",
+                size: 8,
+                orbitRadius: 100,
+                speed: 3,
+                icon: "fas fa-temperature-high",
+                iconColor: "#a9a9a9",
+                details: {
+                    radius: "2,439 km",
+                    temperature: "167°C",
+                    distance: "57.9M km",
+                    dayLength: "59 Earth days",
+                    yearLength: "88 Earth days",
+                    moons: "0",
+                    atmosphere: "Thin exosphere",
+                    funFact: "Mercury is the smallest planet in our solar system and the closest to the Sun.",
+                    theory: "Mercury is a rocky planet with a surface covered in craters. It has no atmosphere to speak of, which means it experiences extreme temperature variations. Despite being close to the Sun, ice exists in permanently shadowed craters at its poles.",
+                    learningPoints: [
+                        "Smallest planet in our solar system",
+                        "No atmosphere to retain heat",
+                        "Extreme temperature variations (-173°C to 427°C)",
+                        "Heavily cratered surface like our Moon",
+                        "Fastest orbiting planet around the Sun"
+                    ],
+                    quiz: {
+                        question: "Why does Mercury have extreme temperature variations?",
+                        options: [
+                            "Because it has no atmosphere to retain heat",
+                            "Because it rotates very slowly",
+                            "Because it's covered in ice",
+                            "Because it's the smallest planet"
+                        ],
+                        correctAnswer: 0
+                    }
+                }
+            },
+            {
+                name: "Venus",
+                color: "venus",
+                size: 12,
+                orbitRadius: 140,
+                speed: 4,
+                icon: "fas fa-fire",
+                iconColor: "#e39e54",
+                details: {
+                    radius: "6,052 km",
+                    temperature: "464°C",
+                    distance: "108.2M km",
+                    dayLength: "243 Earth days",
+                    yearLength: "225 Earth days",
+                    moons: "0",
+                    atmosphere: "Dense CO2 atmosphere",
+                    funFact: "Venus is the hottest planet in our solar system, with a thick, toxic atmosphere.",
+                    theory: "Venus is often called Earth's 'sister planet' because of their similar size and composition. However, Venus has a runaway greenhouse effect that makes it the hottest planet. Its thick atmosphere of carbon dioxide traps heat, and its surface pressure is 92 times that of Earth.",
+                    learningPoints: [
+                        "Hottest planet in solar system (464°C average)",
+                        "Thick CO2 atmosphere creates extreme greenhouse effect",
+                        "Rotates backwards compared to other planets",
+                        "Longest day of any planet (243 Earth days)",
+                        "Surface pressure 92 times Earth's"
+                    ],
+                    quiz: {
+                        question: "What causes Venus to be the hottest planet?",
+                        options: [
+                            "It's closest to the Sun",
+                            "Runaway greenhouse effect",
+                            "Volcanic activity covering the surface",
+                            "Slow rotation speed"
+                        ],
+                        correctAnswer: 1
+                    }
+                }
+            },
+            {
+                name: "Earth",
+                color: "earth",
+                size: 13,
+                orbitRadius: 180,
+                speed: 5,
+                icon: "fas fa-globe-americas",
+                iconColor: "#6a93cb",
+                details: {
+                    radius: "6,371 km",
+                    temperature: "15°C",
+                    distance: "149.6M km",
+                    dayLength: "24 hours",
+                    yearLength: "365.25 days",
+                    moons: "1",
+                    atmosphere: "Nitrogen-oxygen atmosphere",
+                    funFact: "Earth is the only planet known to support life, with liquid water on its surface.",
+                    theory: "Earth is the only known planet to support life. It has liquid water, a protective atmosphere, and a magnetic field that shields it from solar radiation. The Earth-Moon system is unique in our solar system, with our Moon being unusually large relative to its planet.",
+                    learningPoints: [
+                        "Only planet known to support life",
+                        "71% of surface covered by water",
+                        "Has a protective magnetic field",
+                        "Only planet with plate tectonics",
+                        "One large natural satellite (the Moon)"
+                    ],
+                    quiz: {
+                        question: "What percentage of Earth's surface is covered by water?",
+                        options: [
+                            "50%",
+                            "61%",
+                            "71%",
+                            "81%"
+                        ],
+                        correctAnswer: 2
+                    }
+                }
+            },
+            {
+                name: "Mars",
+                color: "mars",
+                size: 10,
+                orbitRadius: 220,
+                speed: 6,
+                icon: "fas fa-mountain",
+                iconColor: "#ff6b4a",
+                details: {
+                    radius: "3,389 km",
+                    temperature: "-65°C",
+                    distance: "227.9M km",
+                    dayLength: "24.6 hours",
+                    yearLength: "687 Earth days",
+                    moons: "2",
+                    atmosphere: "Thin CO2 atmosphere",
+                    funFact: "Mars is known as the Red Planet due to iron oxide (rust) on its surface.",
+                    theory: "Mars is the most explored planet beyond Earth, with multiple rovers studying its surface. It has the largest volcano (Olympus Mons) and deepest canyon (Valles Marineris) in the solar system. Evidence suggests Mars once had liquid water on its surface.",
+                    learningPoints: [
+                        "Known as the Red Planet due to iron oxide",
+                        "Home to largest volcano in solar system",
+                        "Has polar ice caps of water and dry ice",
+                        "Two small moons (Phobos and Deimos)",
+                        "Evidence of past liquid water"
+                    ],
+                    quiz: {
+                        question: "What gives Mars its red color?",
+                        options: [
+                            "Volcanic ash covering the surface",
+                            "Iron oxide (rust) in the soil",
+                            "Red plants growing on the surface",
+                            "Reflection of the Sun's red light"
+                        ],
+                        correctAnswer: 1
+                    }
+                }
+            },
+            {
+                name: "Jupiter",
+                color: "jupiter",
+                size: 25,
+                orbitRadius: 270,
+                speed: 8,
+                icon: "fas fa-star",
+                iconColor: "#e0a96d",
+                details: {
+                    radius: "69,911 km",
+                    temperature: "-108°C",
+                    distance: "778.5M km",
+                    dayLength: "9.9 hours",
+                    yearLength: "12 Earth years",
+                    moons: "79",
+                    atmosphere: "Hydrogen-helium atmosphere",
+                    funFact: "Jupiter is the largest planet in our solar system and has a famous storm called the Great Red Spot.",
+                    theory: "Jupiter is a gas giant with no solid surface. Its Great Red Spot is a massive storm that has raged for at least 400 years. Jupiter has a strong magnetic field and 79 known moons, including Ganymede - the largest moon in the solar system.",
+                    learningPoints: [
+                        "Largest planet in solar system",
+                        "Great Red Spot is a 400-year-old storm",
+                        "79 known moons (largest is Ganymede)",
+                        "Gas giant with no solid surface",
+                        "Strongest magnetic field of all planets"
+                    ],
+                    quiz: {
+                        question: "How long has Jupiter's Great Red Spot been observed?",
+                        options: [
+                            "50 years",
+                            "100 years",
+                            "200 years",
+                            "At least 400 years"
+                        ],
+                        correctAnswer: 3
+                    }
+                }
+            },
+            {
+                name: "Saturn",
+                color: "saturn",
+                size: 22,
+                orbitRadius: 320,
+                speed: 10,
+                icon: "fas fa-ring",
+                iconColor: "#e3c78c",
+                details: {
+                    radius: "58,232 km",
+                    temperature: "-139°C",
+                    distance: "1.4B km",
+                    dayLength: "10.7 hours",
+                    yearLength: "29 Earth years",
+                    moons: "82",
+                    atmosphere: "Hydrogen-helium atmosphere",
+                    funFact: "Saturn is known for its spectacular ring system made of ice and rock particles.",
+                    theory: "Saturn is famous for its prominent ring system, which is made of ice particles, rocky debris, and dust. It's the least dense planet - it would float in water if there were an ocean big enough. Saturn has 82 confirmed moons, with Titan being the largest.",
+                    learningPoints: [
+                        "Most prominent ring system",
+                        "Least dense planet (would float in water)",
+                        "82 confirmed moons (Titan is largest)",
+                        "Hexagonal storm at north pole",
+                        "Rings are made of ice and rock particles"
+                    ],
+                    quiz: {
+                        question: "What are Saturn's rings primarily made of?",
+                        options: [
+                            "Solid rock formations",
+                            "Ice particles and dust",
+                            "Liquid methane",
+                            "Metal fragments"
+                        ],
+                        correctAnswer: 1
+                    }
+                }
+            },
+            {
+                name: "Uranus",
+                color: "uranus",
+                size: 18,
+                orbitRadius: 350,
+                speed: 11,
+                icon: "fas fa-snowflake",
+                iconColor: "#4fd0b5",
+                details: {
+                    radius: "25,362 km",
+                    temperature: "-197°C",
+                    distance: "2.9B km",
+                    dayLength: "17.2 hours",
+                    yearLength: "84 Earth years",
+                    moons: "27",
+                    atmosphere: "Hydrogen-helium-methane atmosphere",
+                    funFact: "Uranus rotates on its side, likely due to a collision with an Earth-sized object.",
+                    theory: "Uranus is unique because it rotates on its side, with its axis tilted at about 98 degrees. This gives it extreme seasonal variations. It's an ice giant with a blue-green color from methane in its atmosphere. Uranus has a faint ring system and 27 known moons.",
+                    learningPoints: [
+                        "Rotates on its side (98° axial tilt)",
+                        "Blue-green color from methane gas",
+                        "Coldest planetary atmosphere (-224°C)",
+                        "27 known moons",
+                        "First planet discovered with a telescope"
+                    ],
+                    quiz: {
+                        question: "Why does Uranus appear blue-green?",
+                        options: [
+                            "Oceans cover its surface",
+                            "Methane gas in its atmosphere",
+                            "Reflection of Neptune's light",
+                            "Volcanic activity producing blue lava"
+                        ],
+                        correctAnswer: 1
+                    }
+                }
+            },
+            {
+                name: "Neptune",
+                color: "neptune",
+                size: 20,
+                orbitRadius: 370,
+                speed: 12,
+                icon: "fas fa-wind",
+                iconColor: "#5b8de0",
+                details: {
+                    radius: "24,622 km",
+                    temperature: "-200°C",
+                    distance: "4.5B km",
+                    dayLength: "16 hours",
+                    yearLength: "165 Earth years",
+                    moons: "14",
+                    atmosphere: "Hydrogen-helium-methane atmosphere",
+                    funFact: "Neptune is the windiest planet in our solar system, with winds reaching 2,100 km/h.",
+                    theory: "Neptune is the windiest planet with the fastest observed wind speeds. It's the only planet discovered through mathematical predictions rather than observation. Neptune has a faint ring system and 14 known moons, with Triton being the largest. Triton orbits in the opposite direction of Neptune's rotation.",
+                    learningPoints: [
+                        "Windiest planet (2,100 km/h winds)",
+                        "Discovered through mathematical prediction",
+                        "14 known moons (Triton is largest)",
+                        "Has the Great Dark Spot storm",
+                        "Farthest known solar system planet"
+                    ],
+                    quiz: {
+                        question: "How was Neptune discovered?",
+                        options: [
+                            "By ancient astronomers",
+                            "Through mathematical predictions",
+                            "By the Hubble telescope",
+                            "It was always visible to naked eye"
+                        ],
+                        correctAnswer: 1
+                    }
+                }
+            }
+        ];
+
+        // Global variables
+        let animationSpeed = 1;
+        let isPlaying = true;
+        let selectedPlanet = null;
+        let maxOrbitRadius = 370;
+
+        // Initialize everything
+        document.addEventListener('DOMContentLoaded', function() {
+            createStarfield();
+            createSolarSystem();
+            createPlanetsList();
+            setupEventListeners();
+            setupTabs();
+            selectPlanet(planets[2]); // Select Earth by default
+            
+            // Add CSS for spin animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes spin {
+                    from { transform: rotate(0deg); }
+                    to { transform: rotate(360deg); }
+                }
+            `;
+            document.head.appendChild(style);
+        });
+
+        // Create starfield background
+        function createStarfield() {
+            const canvas = document.getElementById('starsCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            resizeCanvas();
+            
+            const stars = [];
+            const numStars = Math.min(200, Math.floor((canvas.width * canvas.height) / 8000));
+            
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1 + 0.1,
+                    speed: Math.random() * 0.15 + 0.1,
+                    brightness: Math.random() * 0.4 + 0.3
+                });
+            }
+            
+            function animateStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach(star => {
+                    ctx.beginPath();
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.brightness})`;
+                    ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    star.y += star.speed;
+                    
+                    if (star.y > canvas.height) {
+                        star.y = 0;
+                        star.x = Math.random() * canvas.width;
+                    }
+                });
+                
+                requestAnimationFrame(animateStars);
+            }
+            
+            animateStars();
+            
+            window.addEventListener('resize', function() {
+                resizeCanvas();
+            });
+        }
+
+        // Create solar system - Responsive
+        function createSolarSystem() {
+            const solarSystem = document.getElementById('solarSystem');
+            solarSystem.innerHTML = '<div class="sun"></div>';
+            
+            // Calculate container dimensions
+            const containerWidth = solarSystem.clientWidth;
+            const containerHeight = solarSystem.clientHeight;
+            const containerSize = Math.min(containerWidth, containerHeight);
+            
+            // Scale factor to fit all orbits within container
+            const scaleFactor = (containerSize * 0.35) / maxOrbitRadius;
+            
+            // Create orbits and planets
+            planets.forEach(planet => {
+                // Calculate scaled orbit radius
+                const scaledOrbitRadius = planet.orbitRadius * scaleFactor;
+                
+                // Create orbit
+                const orbit = document.createElement('div');
+                orbit.className = 'orbit';
+                orbit.style.width = `${scaledOrbitRadius * 2}px`;
+                orbit.style.height = `${scaledOrbitRadius * 2}px`;
+                orbit.style.animationDuration = `${planet.speed}s`;
+                orbit.style.animationName = 'spin';
+                orbit.style.animationPlayState = 'running';
+                
+                // Calculate planet size - responsive
+                const planetSize = Math.max(planet.size * scaleFactor * 0.5, 5);
+                
+                // Create planet
+                const planetElement = document.createElement('div');
+                planetElement.className = `planet ${planet.color}`;
+                planetElement.style.width = `${planetSize}px`;
+                planetElement.style.height = `${planetSize}px`;
+                planetElement.style.top = `-${planetSize / 2}px`;
+                planetElement.dataset.planetName = planet.name;
+                
+                // Create planet label
+                const planetLabel = document.createElement('div');
+                planetLabel.className = 'planet-label';
+                planetLabel.textContent = planet.name;
+                planetElement.appendChild(planetLabel);
+                
+                // Add Saturn's ring
+                if (planet.name === "Saturn") {
+                    const ring = document.createElement('div');
+                    ring.className = 'saturn-ring';
+                    planetElement.appendChild(ring);
+                }
+                
+                // Add click event
+                planetElement.addEventListener('click', () => {
+                    selectPlanet(planet);
+                });
+                
+                orbit.appendChild(planetElement);
+                solarSystem.appendChild(orbit);
+            });
+        }
+
+        // Create planets list
+        function createPlanetsList() {
+            const planetsList = document.getElementById('planetsList');
+            
+            planets.forEach(planet => {
+                const planetItem = document.createElement('div');
+                planetItem.className = 'planet-item';
+                planetItem.dataset.planetName = planet.name;
+                
+                planetItem.innerHTML = `
+                    <div class="planet-icon" style="background: ${planet.iconColor}">
+                        <i class="${planet.icon}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h6 class="mb-1" style="font-size: 0.95rem;">${planet.name}</h6>
+                        <small class="text-dim" style="font-size: 0.8rem;">${planet.details.moons} moons • ${planet.details.temperature}</small>
+                    </div>
+                    <i class="fas fa-chevron-right" style="font-size: 0.8rem;"></i>
+                `;
+                
+                planetItem.addEventListener('click', () => {
+                    selectPlanet(planet);
+                });
+                
+                planetsList.appendChild(planetItem);
+            });
+        }
+
+        // Set up tabs
+        function setupTabs() {
+            const tabs = document.querySelectorAll('.learning-tab');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    const tabId = tab.dataset.tab;
+                    
+                    // Update active tab
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tab.classList.add('active');
+                    
+                    // Update content based on selected planet
+                    if (selectedPlanet) {
+                        updateLearningTab(tabId, selectedPlanet);
+                    }
+                });
+            });
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Speed control
+            const speedControl = document.getElementById('speedControl');
+            const speedValue = document.getElementById('speedValue');
+            
+            speedControl.addEventListener('input', function() {
+                animationSpeed = parseFloat(this.value);
+                updateAnimationSpeeds();
+                
+                // Update speed label
+                if (animationSpeed < 0.5) {
+                    speedValue.textContent = 'Very Slow';
+                } else if (animationSpeed < 0.8) {
+                    speedValue.textContent = 'Slow';
+                } else if (animationSpeed < 1.2) {
+                    speedValue.textContent = 'Normal';
+                } else if (animationSpeed < 1.8) {
+                    speedValue.textContent = 'Fast';
+                } else {
+                    speedValue.textContent = 'Very Fast';
+                }
+                speedValue.style.backgroundColor = animationSpeed === 1 ? '#0d6efd' : 
+                                                  animationSpeed < 1 ? '#6c757d' : '#198754';
+            });
+            
+            // Play/Pause button
+            document.getElementById('playPauseBtn').addEventListener('click', toggleAnimation);
+            
+            // Reset button
+            document.getElementById('resetBtn').addEventListener('click', resetView);
+            
+            // Window resize - responsive handling
+            let resizeTimer;
+            window.addEventListener('resize', function() {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(function() {
+                    createSolarSystem();
+                    createStarfield();
+                }, 250);
+            });
+        }
+
+        // Select a planet
+        function selectPlanet(planet) {
+            selectedPlanet = planet;
+            
+            // Update UI
+            updatePlanetOverview(planet);
+            updateLearningTab('theory', planet);
+            highlightSelectedPlanet(planet);
+            
+            // Reset tabs to theory
+            document.querySelectorAll('.learning-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.dataset.tab === 'theory') {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Scroll to overview section smoothly on desktop
+            if (window.innerWidth > 768) {
+                document.getElementById('planetOverview').scrollIntoView({ 
+                    behavior: 'smooth', 
+                    block: 'start' 
+                });
+            }
+        }
+
+        // Update planet overview
+        function updatePlanetOverview(planet) {
+            const planetOverview = document.getElementById('planetOverview');
+            const tempValue = parseFloat(planet.details.temperature);
+            const tempPosition = ((tempValue + 273) / 700) * 100;
+            
+            planetOverview.innerHTML = `
+                <h3>
+                    <i class="fas fa-info-circle"></i>${planet.name} Overview
+                </h3>
+                
+                <div class="quick-facts-grid">
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-arrows-alt-h"></i>
+                        </div>
+                        <div class="fact-label">Radius</div>
+                        <div class="fact-value">${planet.details.radius}</div>
+                    </div>
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-thermometer-half"></i>
+                        </div>
+                        <div class="fact-label">Avg Temperature</div>
+                        <div class="fact-value">${planet.details.temperature}</div>
+                    </div>
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                        <div class="fact-label">Distance from Sun</div>
+                        <div class="fact-value">${planet.details.distance}</div>
+                    </div>
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="fact-label">Day Length</div>
+                        <div class="fact-value">${planet.details.dayLength}</div>
+                    </div>
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-calendar-alt"></i>
+                        </div>
+                        <div class="fact-label">Year Length</div>
+                        <div class="fact-value">${planet.details.yearLength}</div>
+                    </div>
+                    <div class="fact-card">
+                        <div class="fact-icon">
+                            <i class="fas fa-moon"></i>
+                        </div>
+                        <div class="fact-label">Number of Moons</div>
+                        <div class="fact-value">${planet.details.moons}</div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h6><i class="fas fa-fire me-2"></i>Temperature Scale</h6>
+                    <div class="temperature-gauge">
+                        <div class="temperature-marker" style="left: ${tempPosition}%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between text-dim" style="font-size: 0.8rem;">
+                        <small>-273°C (Absolute Zero)</small>
+                        <small>${planet.details.temperature}</small>
+                        <small>427°C (Mercury max)</small>
+                    </div>
+                </div>
+                
+                <div class="fun-fact mt-3 p-3" style="background: rgba(58, 134, 255, 0.1); border-radius: 10px; border-left: 4px solid var(--accent-blue);">
+                    <h6 class="mb-2"><i class="fas fa-lightbulb me-2"></i>Did You Know?</h6>
+                    <p class="mb-0" style="font-size: 1rem;">${planet.details.funFact}</p>
+                </div>
+            `;
+        }
+
+        // Update learning tab
+        function updateLearningTab(tabId, planet) {
+            const learningContent = document.getElementById('learningContent');
+            
+            let content = '';
+            
+            switch(tabId) {
+                case 'theory':
+                    content = createTheoryContent(planet);
+                    break;
+                case 'quiz':
+                    content = createQuizContent(planet);
+                    break;
+            }
+            
+            learningContent.innerHTML = content;
+            
+            // Reattach event listeners for quiz
+            if (tabId === 'quiz') {
+                setupQuizListeners(planet);
+            }
+        }
+
+        // Create theory content
+        function createTheoryContent(planet) {
+            return `
+                <div class="theory-section">
+                    <h5><i class="fas fa-book me-2"></i>About ${planet.name}</h5>
+                    <p style="font-size: 0.95rem;">${planet.details.theory}</p>
+                    
+                    <h5 class="mt-4"><i class="fas fa-graduation-cap me-2"></i>Key Learning Points</h5>
+                    <ul class="learning-points">
+                        ${planet.details.learningPoints.map(point => `<li>${point}</li>`).join('')}
+                    </ul>
+                    
+                    <div class="mt-3 p-3" style="background: rgba(58, 134, 255, 0.1); border-radius: 10px;">
+                        <h6><i class="fas fa-atom me-2"></i>Atmosphere Composition</h6>
+                        <p class="mb-0" style="font-size: 0.95rem;">${planet.details.atmosphere}</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Create quiz content
+        function createQuizContent(planet) {
+            return `
+                <div class="quiz-section">
+                    <h5><i class="fas fa-question-circle me-2"></i>Test Your Knowledge</h5>
+                    <div class="quiz-question">${planet.details.quiz.question}</div>
+                    
+                    <div id="quizOptions">
+                        ${planet.details.quiz.options.map((option, index) => `
+                            <div class="quiz-option" data-answer="${index}">
+                                <i class="far fa-circle me-2"></i> ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    
+                    <div id="quizResult" class="quiz-result"></div>
+                    
+                    <div class="mt-3 text-center">
+                        <button id="nextQuizBtn" class="btn control-btn" style="display: none; padding: 0.5rem 1rem; font-size: 0.85rem;">
+                            <i class="fas fa-arrow-right me-2"></i> Next Question
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Setup quiz listeners
+        function setupQuizListeners(planet) {
+            const options = document.querySelectorAll('.quiz-option');
+            const result = document.getElementById('quizResult');
+            const nextBtn = document.getElementById('nextQuizBtn');
+            
+            options.forEach(option => {
+                option.addEventListener('click', function() {
+                    const selectedAnswer = parseInt(this.dataset.answer);
+                    const correctAnswer = planet.details.quiz.correctAnswer;
+                    
+                    // Disable all options
+                    options.forEach(opt => {
+                        opt.style.pointerEvents = 'none';
+                        if (parseInt(opt.dataset.answer) === correctAnswer) {
+                            opt.classList.add('correct');
+                            opt.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${planet.details.quiz.options[correctAnswer]}`;
+                        }
+                    });
+                    
+                    // Show result
+                    if (selectedAnswer === correctAnswer) {
+                        result.textContent = 'Correct! Well done!';
+                        result.className = 'quiz-result correct';
+                        this.innerHTML = `<i class="fas fa-check-circle me-2"></i> ${planet.details.quiz.options[selectedAnswer]}`;
+                        this.classList.add('correct');
+                    } else {
+                        result.textContent = `Not quite. The correct answer is: ${planet.details.quiz.options[correctAnswer]}`;
+                        result.className = 'quiz-result incorrect';
+                        this.classList.add('incorrect');
+                        this.innerHTML = `<i class="fas fa-times-circle me-2"></i> ${planet.details.quiz.options[selectedAnswer]}`;
+                    }
+                    
+                    // Show next button
+                    nextBtn.style.display = 'inline-block';
+                });
+            });
+            
+            // Next button
+            nextBtn.addEventListener('click', function() {
+                // Find current planet index
+                const currentIndex = planets.findIndex(p => p.name === planet.name);
+                const nextIndex = (currentIndex + 1) % planets.length;
+                
+                // Switch to next planet's quiz
+                selectPlanet(planets[nextIndex]);
+                updateLearningTab('quiz', planets[nextIndex]);
+                
+                // Update tab to active
+                document.querySelectorAll('.learning-tab').forEach(tab => {
+                    tab.classList.remove('active');
+                    if (tab.dataset.tab === 'quiz') {
+                        tab.classList.add('active');
+                    }
+                });
+            });
+        }
+
+        // Highlight selected planet
+        function highlightSelectedPlanet(planet) {
+            // Highlight in animation
+            document.querySelectorAll('.planet').forEach(p => {
+                p.classList.remove('active');
+                if (p.dataset.planetName === planet.name) {
+                    p.classList.add('active');
+                }
+            });
+            
+            // Highlight in list
+            document.querySelectorAll('.planet-item').forEach(item => {
+                item.classList.remove('active');
+                if (item.dataset.planetName === planet.name) {
+                    item.classList.add('active');
+                }
+            });
+        }
+
+        // Update animation speeds
+        function updateAnimationSpeeds() {
+            const orbits = document.querySelectorAll('.orbit');
+            orbits.forEach((orbit, index) => {
+                const planet = planets[index];
+                if (planet) {
+                    orbit.style.animationDuration = `${planet.speed / animationSpeed}s`;
+                }
+            });
+        }
+
+        // Toggle animation
+        function toggleAnimation() {
+            const orbits = document.querySelectorAll('.orbit');
+            const button = document.getElementById('playPauseBtn');
+            
+            if (isPlaying) {
+                orbits.forEach(orbit => {
+                    orbit.style.animationPlayState = 'paused';
+                });
+                button.innerHTML = '<i class="fas fa-play"></i> Play';
+                isPlaying = false;
+            } else {
+                orbits.forEach(orbit => {
+                    orbit.style.animationPlayState = 'running';
+                });
+                button.innerHTML = '<i class="fas fa-pause"></i> Pause';
+                isPlaying = true;
+            }
+        }
+
+        // Reset view
+        function resetView() {
+            // Reset animation speed
+            document.getElementById('speedControl').value = 1;
+            animationSpeed = 1;
+            updateAnimationSpeeds();
+            document.getElementById('speedValue').textContent = 'Normal';
+            document.getElementById('speedValue').style.backgroundColor = '#0d6efd';
+            
+            // Ensure animation is playing
+            if (!isPlaying) {
+                toggleAnimation();
+            }
+            
+            // Reset planet selection
+            selectPlanet(planets[2]); // Back to Earth
+        }
+    </script>
+</body>
+</html>
